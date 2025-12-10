@@ -1,0 +1,355 @@
+@{
+ViewData["Title"] = "Shop";
+}
+
+<div id="react-shop-root"></div>
+
+@section Scripts {
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel">
+    
+    function QuickAddModal({ product, onClose }) {
+        const [selectedVariant, setSelectedVariant] = React.useState(null);
+        const [quantity, setQuantity] = React.useState(1);
+
+        React.useEffect(() => {
+            if (product.variants && product.variants.length > 0) {
+                console.log("Variants found:", product.variants);
+                setSelectedVariant(product.variants[0]);
+            } else {
+                console.error("No variants found for product:", product.name);
+            }
+        }, [product]);
+
+        const increaseQty = () => setQuantity(q => q + 1);
+        const decreaseQty = () => setQuantity(q => (q > 1 ? q - 1 : 1));
+
+        const handleAddToCart = () => {
+            if (!selectedVariant) {
+                alert("Please select a size first (or variants are missing).");
+                return;
+            }
+
+            const formData = new URLSearchParams();
+            formData.append('productId', product.id);
+            formData.append('variantId', selectedVariant.id);
+            formData.append('quantity', quantity);
+
+            fetch('/Cart/Add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: formData
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const cartLinks = document.querySelectorAll('.nav-cart');
+                        cartLinks.forEach(link => link.innerText = `CART (${data.cartCount})`);
+
+                        onClose();
+                    } else {
+                        alert("Error adding to cart");
+                    }
+                })
+                .catch(err => console.error(err));
+        };
+
+        // Розрахунок ціни
+        const currentPrice = selectedVariant ? (selectedVariant.price * quantity).toFixed(2) : "0.00";
+
+        return (
+            <div className="modal-overlay" onClick={onClose}>
+                <div className="modal-content" onClick={e => e.stopPropagation()}>
+                    <button className="modal-close-btn" onClick={onClose}>&times;</button>
+
+                    <div className="modal-body">
+                        <div className="modal-image">
+                            <img src={product.imageUrl} alt={product.name} />
+                        </div>
+
+                        <div className="modal-info">
+                            <h2 className="modal-title">{product.name}</h2>
+                            <p className="modal-price">${currentPrice}</p>
+
+                            {}
+                            {product.variants && product.variants.length > 0 ? (
+                                <div className="modal-section">
+                                    <span className="modal-label">SIZE:</span>
+                                    <div className="modal-variants">
+                                        {product.variants.map(v => (
+                                            <button
+                                                key={v.id}
+                                                className={`variant-pill ${selectedVariant && selectedVariant.id === v.id ? 'active' : ''}`}
+                                                onClick={() => setSelectedVariant(v)}
+                                            >
+                                                {v.size}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="modal-section" style={{color: 'red'}}>
+                                    Sizes not loaded. Please check API.
+                                </div>
+                            )}
+
+                            {}
+                            <div className="modal-section">
+                                <span className="modal-label">QUANTITY:</span>
+                                <div className="qty-selector">
+                                    <button onClick={decreaseQty}>-</button>
+                                    <span>{quantity}</span>
+                                    <button onClick={increaseQty}>+</button>
+                                </div>
+                            </div>
+
+                            <button className="btn-modal-add" onClick={handleAddToCart} disabled={!selectedVariant}>
+                                ADD TO CART — ${currentPrice}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+    
+    function ProductCard({ product, onQuickAdd }) {
+        let priceDisplay = "";
+        if (product.minPrice && product.maxPrice && product.minPrice !== product.maxPrice) {
+            priceDisplay = `FROM $${product.minPrice.toFixed(2)} TO $${product.maxPrice.toFixed(2)}`;
+        } else if (product.minPrice) {
+            priceDisplay = `$${product.minPrice.toFixed(2)}`;
+        } else {
+            priceDisplay = "PRICE TBD";
+        }
+
+        return (
+            <div className="product-card">
+                <div className="card-image-wrapper">
+                    <img src={product.imageUrl} alt={product.name} className="card-img" />
+                </div>
+                <div className="card-info">
+                    <div className="card-text">
+                        <h3 className="card-title">{product.name}</h3>
+                        <p className="card-price">{priceDisplay}</p>
+                    </div>
+                    <div className="card-buttons">
+                        <a href={`/Product/Details/${product.id}`} className="btn-card-view">VIEW</a>
+                        <button className="btn-card-add" onClick={() => onQuickAdd(product)}>ADD TO CART</button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    function ShopPage() {
+        const [products, setProducts] = React.useState([]);
+        const [loading, setLoading] = React.useState(true);
+        const [selectedProduct, setSelectedProduct] = React.useState(null);
+        const [searchTerm, setSearchTerm] = React.useState("");
+
+        // Функція завантаження товарів (приймає пошуковий запит)
+        const fetchProducts = (query = "") => {
+            setLoading(true);
+            // Додаємо ?search=... до URL, якщо є запит
+            const url = query ? `/api/productsapi?search=${query}` : '/api/productsapi';
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    setProducts(data);
+                    setLoading(false);
+                })
+                .catch(err => console.error("API Error:", err));
+        };
+
+        // Завантажуємо всі товари при першому запуску
+        React.useEffect(() => {
+            fetchProducts();
+        }, []);
+
+        // Обробка пошуку (коли натискаємо Enter або кнопку)
+        const handleSearch = (e) => {
+            e.preventDefault();
+            fetchProducts(searchTerm);
+        };
+
+        if (loading && !products.length) return <div className="loading-text">Loading fragrances...</div>;
+
+        return (
+            <div className="shop-wrapper">
+                {}
+                {}
+                <div className="search-bar-container">
+                    <form onSubmit={handleSearch} style={{display: 'flex', gap: '10px', justifyContent: 'flex-end', alignItems: 'center'}}>
+                        <div style={{position: 'relative'}}>
+                            <input
+                                type="text"
+                                placeholder="SEARCH FRAGRANCES..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="search-input"
+                            />
+                            {searchTerm && (
+                                <span
+                                    onClick={() => {
+                                        setSearchTerm("");
+                                        fetchProducts("");
+                                    }}
+                                    style={{
+                                        position: 'absolute',
+                                        right: '15px',
+                                        top: '50%',
+                                        transform: 'translateY(-50%)',
+                                        cursor: 'pointer',
+                                        fontWeight: 'bold',
+                                        color: '#999'
+                                    }}
+                                >
+                                    ✕
+                                </span>
+                            )}
+                        </div>
+                        <button type="submit" className="search-btn">SEARCH</button>
+                    </form>
+                </div>
+
+                <div className="products-grid">
+                    {products.length > 0 ? (
+                        products.map(p => (
+                            <ProductCard
+                                key={p.id}
+                                product={p}
+                                onQuickAdd={(prod) => setSelectedProduct(prod)}
+                            />
+                        ))
+                    ) : (
+                        <div style={{gridColumn: "1 / -1", textAlign: "center", padding: "50px"}}>
+                            No products found.
+                        </div>
+                    )}
+                </div>
+
+                {selectedProduct && (
+                    <QuickAddModal
+                        product={selectedProduct}
+                        onClose={() => setSelectedProduct(null)}
+                    />
+                )}
+            </div>
+        );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('react-shop-root'));
+    root.render(<ShopPage />);
+</script>
+}
+
+<style>
+    body { background-color: #F8F8F8; }
+    .shop-wrapper { width: 1440px; margin: 0 auto; min-height: 100vh; font-family: 'Montserrat', sans-serif; }
+    
+    .products-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 20px;
+        row-gap: 60px;
+        padding: 40px 60px 100px 60px;
+    }
+
+    .loading-text { text-align: center; padding-top: 100px; font-size: 24px; font-family: 'Montserrat', sans-serif; }
+    .product-card { display: flex; flex-direction: column; }
+    .card-image-wrapper { width: 100%; height: 650px; overflow: hidden; margin-bottom: 20px; }
+    .card-img { width: 100%; height: 100%; object-fit: cover; }
+    .card-info { display: flex; justify-content: space-between; align-items: flex-start; }
+    .card-text { display: flex; flex-direction: column; gap: 5px; }
+    .card-title { font-family: 'Montserrat', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 20px; margin: 0; color: #000; }
+    .card-price { font-family: 'Montserrat', sans-serif; color: #666; font-size: 16px; font-weight: 300; margin: 0; text-transform: uppercase; }
+    .card-buttons { display: flex; gap: 15px; }
+    .btn-card-view { background: transparent; border: 1px solid #000; border-radius: 20px; padding: 8px 30px; font-family: 'Montserrat', sans-serif; font-weight: 400; font-size: 14px; text-decoration: none; color: #000; text-transform: uppercase; display: flex; align-items: center; }
+    .btn-card-add { background: #000; color: #fff; border: 1px solid #000; border-radius: 20px; padding: 8px 30px; font-family: 'Montserrat', sans-serif; font-weight: 400; font-size: 14px; cursor: pointer; text-transform: uppercase; }
+    
+    .modal-overlay {
+        position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex; justify-content: center; align-items: center;
+        z-index: 2000;
+        animation: fadeIn 0.3s;
+    }
+    .modal-content {
+        background: #fff;
+        width: 800px;
+        height: 500px;
+        display: flex;
+        position: relative;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    .modal-close-btn {
+        position: absolute; top: 15px; right: 20px;
+        background: none; border: none; font-size: 30px; cursor: pointer; color: #000;
+        z-index: 10;
+    }
+    .modal-body { display: flex; width: 100%; }
+    .modal-image { width: 50%; background: #f0f0f0; }
+    .modal-image img { width: 100%; height: 100%; object-fit: cover; }
+    .modal-info { width: 50%; padding: 40px; display: flex; flex-direction: column; justify-content: center; }
+    .modal-title { font-size: 24px; text-transform: uppercase; margin-bottom: 5px; }
+    .modal-price { font-size: 20px; color: #666; margin-bottom: 30px; font-weight: 300; }
+    .modal-section { margin-bottom: 20px; }
+    .modal-label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 8px; letter-spacing: 1px; }
+
+    .modal-variants { display: flex; gap: 10px; flex-wrap: wrap; }
+    .variant-pill {
+        background: transparent; border: 1px solid #ccc; padding: 8px 15px;
+        border-radius: 20px; cursor: pointer; font-size: 12px; text-transform: uppercase;
+        min-width: 60px;
+    }
+    .variant-pill.active { background: #000; color: #fff; border-color: #000; }
+
+    .qty-selector {
+        display: flex; border: 1px solid #ccc; border-radius: 20px; width: fit-content;
+        align-items: center; padding: 5px;
+    }
+    .qty-selector button { background: none; border: none; width: 30px; font-size: 18px; cursor: pointer; }
+    .qty-selector span { width: 30px; text-align: center; font-weight: 600; }
+
+    .btn-modal-add {
+        margin-top: 20px; width: 100%; padding: 15px; background: #000; color: #fff;
+        border: none; border-radius: 30px; font-weight: 600; font-size: 14px;
+        text-transform: uppercase; cursor: pointer; letter-spacing: 1px;
+    }
+    .btn-modal-add:disabled { background: #ccc; cursor: not-allowed; }
+    .btn-modal-add:hover:not(:disabled) { opacity: 0.9; }
+
+    @@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    
+    .search-bar-container {
+        padding: 40px 60px 0 60px;
+        display: flex;
+        justify-content: flex-end;
+    }
+    .search-input {
+        padding: 10px 15px;
+        border: 1px solid #ccc;
+        border-radius: 20px;
+        font-family: 'Montserrat', sans-serif;
+        width: 250px;
+        outline: none;
+    }
+    .search-btn {
+        padding: 10px 20px;
+        background: #000;
+        color: #fff;
+        border: none;
+        border-radius: 20px;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 12px;
+        cursor: pointer;
+    }
+    .search-btn:hover { opacity: 0.8; }
+</style>

@@ -1,0 +1,57 @@
+@{
+    ViewData["Title"] = "Thank You";
+}
+
+<div class="thankyou-container">
+    <div class="icon-check">✓</div>
+    <h1 class="ty-title">THANK YOU!</h1>
+    <p class="ty-text">Your order has been placed successfully.</p>
+    <p class="ty-subtext">We will contact you shortly to confirm details.</p>
+    
+    <a href="/Shop" class="btn-back-home">CONTINUE SHOPPING</a>
+</div>
+
+<style>
+    .thankyou-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 100px 20px;
+        text-align: center;
+        font-family: 'Montserrat', sans-serif;
+        min-height: 70vh;
+    }
+    .icon-check {
+        width: 80px; height: 80px;
+        background: #000; color: #fff;
+        border-radius: 50%;
+        font-size: 40px;
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 30px auto;
+    }
+    .ty-title {
+        font-size: 40px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        letter-spacing: 2px;
+    }
+    .ty-text { font-size: 18px; margin-bottom: 10px; }
+    .ty-subtext { font-size: 14px; color: #666; margin-bottom: 50px; }
+    
+    .btn-back-home {
+        display: inline-block;
+        padding: 15px 40px;
+        background: transparent;
+        color: #000;
+        border: 1px solid #000;
+        border-radius: 30px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        text-transform: uppercase;
+        transition: all 0.3s;
+    }
+    .btn-back-home:hover {
+        background: #000;
+        color: #fff;
+    }
+</style>

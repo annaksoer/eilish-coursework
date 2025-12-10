@@ -1,0 +1,321 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #F8F8F8;
+    overflow-x: hidden;
+}
+
+a { text-decoration: none; }
+button { cursor: pointer; border: none; }
+
+.hero-section {
+    width: 1440px;
+    height: 810px;
+    background-image: url('../images/hero_background.png');
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    margin: 0 auto;
+}
+
+.logo {
+    position: absolute;
+    top: 40px;
+    left: 48px; 
+    width: 250px; 
+    height: auto;
+    object-fit: contain;
+}
+
+.nav-links {
+    position: absolute;
+    top: 50px; 
+    right: 48px; 
+    display: flex;
+    align-items: center;
+    gap: 60px; 
+}
+
+.nav-item {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 13px; 
+    color: #FFF5F5;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: opacity 0.3s;
+}
+
+.nav-item:hover { opacity: 0.7; }
+
+.nav-cart {
+    font-weight: 600;
+    color: #FFFFFF;
+}
+
+.hero-title-left {
+    position: absolute;
+    top: 310px;
+    left: 200px;
+
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300; 
+    font-size: 60px;
+    color: #FFFFFF;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+
+    mix-blend-mode: overlay;
+    text-shadow: 0px 4px 10px rgba(0,0,0,0.3);
+}
+
+.hero-title-right {
+    position: absolute;
+    top: 300px;
+    right: 200px;
+    text-align: center;
+
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    font-size: 22px;
+    color: #FFFFFF;
+    text-transform: uppercase;
+    line-height: 1.6;
+    letter-spacing: 1px;
+
+    text-shadow: 0px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.btn-buy-now {
+    position: absolute;
+    top: 440px; 
+    right: 260px; 
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 36px;
+
+    background-color: #FFFFFF;
+    border-radius: 30px;
+
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #000000;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: transform 0.2s;
+}
+
+.btn-buy-now:hover { transform: scale(1.05); }
+
+.product-section {
+    width: 1440px;
+    height: 710px;
+    background-color: #F8F8F8;
+    position: relative;
+    margin: 0 auto;
+}
+
+.product-title {
+    position: absolute;
+    top: 140px;
+    left: 145px;
+
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 28px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+
+    background: linear-gradient(to right, #000000, #555555);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.product-price {
+    position: absolute;
+    top: 190px;
+    left: 145px;
+
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    font-size: 18px;
+    color: #666666;
+}
+
+.key-notes-title {
+    position: absolute;
+    top: 260px;
+    left: 145px;
+
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: #888888;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.note-item {
+    position: absolute;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 16px; 
+    left: 188px;
+}
+
+.note-1 { top: 300px; color: #D4915D; }
+.note-2 { top: 330px; color: #FCB786; }
+.note-3 { top: 360px; color: #B56A4C; }
+
+.product-buttons-wrapper {
+    position: absolute;
+    top: 450px;
+    left: 145px;
+    display: flex;
+    gap: 15px; 
+}
+
+.btn-view {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px 40px;
+
+    border: 1px solid #000000;
+    border-radius: 30px;
+    background: transparent;
+
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: #000000;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-decoration: none;
+    transition: all 0.3s;
+}
+
+.btn-view:hover { background-color: #f0f0f0; }
+
+.btn-add-cart {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px 40px;
+
+    background-color: #000000;
+    border: 1px solid #000000; 
+    border-radius: 30px;
+
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: #FFFFFF;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: opacity 0.3s;
+}
+
+.btn-add-cart:hover { opacity: 0.8; }
+
+.product-image-container {
+    position: absolute;
+    top: 80px;
+    right: 145px;
+    width: 450px;
+    height: 550px;
+    
+    filter: drop-shadow(0px 10px 20px rgba(0,0,0,0.1));
+}
+
+.product-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 15px;
+    object-fit: cover;
+}
+
+.carousel-arrow {
+    position: absolute;
+    bottom: 30px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.carousel-arrow:hover { transform: scale(1.1); border-color: #000; }
+
+.arrow-left { right: 80px; }
+.arrow-right { right: 30px; }
+
+.collection-section {
+    width: 1440px;
+    height: 845px;
+    background-color: #F8F8F8;
+    position: relative;
+    margin: 0 auto;
+    display: flex;
+}
+
+.billie-img-wrapper {
+    width: 50%;
+    height: 100%;
+}
+
+.billie-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.collection-content {
+    width: 50%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.collection-text {
+    text-align: center;
+    margin-bottom: 40px;
+
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 36px; 
+    color: #000000;
+    text-transform: uppercase;
+    line-height: 1.4;
+    letter-spacing: 2px;
+}
+
+.btn-shop-all {
+    padding: 14px 50px;
+
+    background: #000000; 
+    border-radius: 30px;
+
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 14px; 
+    color: #FFFFFF;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    transition: opacity 0.3s;
+}
+
+.btn-shop-all:hover { opacity: 0.8; }

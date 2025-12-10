@@ -1,0 +1,212 @@
+@{
+ViewData["Title"] = "Product Details";
+}
+
+<div id="react-product-root"></div>
+
+@section Scripts {
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel">
+    function ProductDetails() {
+        const productId = @ViewBag.ProductId;
+
+        const [product, setProduct] = React.useState(null);
+        const [selectedVariant, setSelectedVariant] = React.useState(null);
+        const [quantity, setQuantity] = React.useState(1);
+        const [loading, setLoading] = React.useState(true);
+        const [backLink, setBackLink] = React.useState({ href: "/Shop", text: "← BACK TO SHOP" });
+
+        React.useEffect(() => {
+            // 1. Завантаження товару
+            fetch(`/api/productsapi/${productId}`)
+                .then(res => res.json())
+                .then(data => {
+                    setProduct(data);
+                    if (data.variants && data.variants.length > 0) {
+                        setSelectedVariant(data.variants[0]);
+                    }
+                    setLoading(false);
+                })
+                .catch(err => {
+                    console.error(err);
+                    setLoading(false);
+                });
+
+            // 2. Логіка кнопки "Назад": Перевіряємо, звідки прийшов користувач
+            if (document.referrer) {
+                try {
+                    const prevUrl = new URL(document.referrer);
+                    if (prevUrl.pathname === "/" || prevUrl.pathname.toLowerCase() === "/home/index") {
+                        setBackLink({ href: "/", text: "← BACK TO HOME" });
+                    }
+                } catch (e) {
+                }
+            }
+        }, [productId]);
+
+        const increaseQty = () => setQuantity(q => q + 1);
+        const decreaseQty = () => setQuantity(q => (q > 1 ? q - 1 : 1));
+
+        const addToCart = () => {
+            if (!selectedVariant) return;
+
+            const formData = new URLSearchParams();
+            formData.append('productId', productId);
+            formData.append('variantId', selectedVariant.id);
+            formData.append('quantity', quantity);
+
+            fetch('/Cart/Add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const cartLinks = document.querySelectorAll('.nav-cart');
+                        cartLinks.forEach(link => {
+                            link.innerText = `CART (${data.cartCount})`;
+                        });
+                        alert(`Added to cart!\nItems in cart: ${data.cartCount}`);
+                    } else {
+                        alert("Error adding to cart");
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        };
+
+        if (loading) return <div className="loading">Loading...</div>;
+        if (!product) return <div className="loading">Product not found</div>;
+        
+        const descriptionLines = product.description
+            ? product.description.split('\n').map((str, index) => {
+                const text = str.trim();
+                if (!text) return <div key={index} style={{ height: '15px' }}></div>;
+                if (text.includes("NOTES")) return <p key={index} className="desc-header">{text}</p>;
+                return <p key={index} className="desc-text">{text}</p>;
+            })
+            : null;
+
+        const totalPrice = selectedVariant ? (selectedVariant.price * quantity).toFixed(2) : "0.00";
+
+        return (
+            <div className="details-container">
+                {}
+                <a href={backLink.href} className="back-link">{backLink.text}</a>
+
+                <div className="details-image">
+                    <img src={product.imageUrl} alt={product.name} />
+                </div>
+
+                <div className="details-info">
+                    <h1 className="details-title">{product.name}</h1>
+
+                    <div className="details-price">
+                        ${selectedVariant ? selectedVariant.price.toFixed(2) : "0.00"}
+                    </div>
+
+                    <div className="details-description">
+                        {descriptionLines}
+                    </div>
+
+                    <div className="controls-wrapper">
+                        <div className="variants-section">
+                            <span className="label-text">SIZE:</span>
+                            <div className="variants-buttons">
+                                {product.variants.map(variant => (
+                                    <button
+                                        key={variant.id}
+                                        className={`variant-btn ${selectedVariant && selectedVariant.id === variant.id ? 'active' : ''}`}
+                                        onClick={() => setSelectedVariant(variant)}
+                                    >
+                                        {variant.size}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="quantity-section">
+                            <span className="label-text">QUANTITY:</span>
+                            <div className="quantity-selector">
+                                <button className="qty-btn" onClick={decreaseQty}>−</button>
+                                <span className="qty-value">{quantity}</span>
+                                <button className="qty-btn" onClick={increaseQty}>+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button className="btn-add-to-cart-large" onClick={addToCart}>
+                        ADD TO CART — ${totalPrice}
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('react-product-root'));
+    root.render(<ProductDetails />);
+</script>
+}
+
+<style>
+    .details-container {
+        position: relative;
+        max-width: 1440px;
+        width: 100%;
+        margin: 0 auto;
+        display: flex;
+        padding: 60px;
+        gap: 80px;
+        background-color: #F8F8F8;
+        min-height: 80vh;
+        font-family: 'Montserrat', sans-serif;
+        box-sizing: border-box;
+    }
+    
+    .back-link {
+        position: absolute;
+        top: 30px;
+        left: 60px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #888;
+        text-decoration: none;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        transition: color 0.3s;
+        z-index: 10;
+    }
+    .back-link:hover { color: #000; }
+
+    .details-image { flex: 1; max-width: 600px; }
+    .details-image img { width: 100%; border-radius: 20px; filter: drop-shadow(0px 10px 30px rgba(0,0,0,0.15)); }
+
+    .details-info { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .details-title { font-size: 36px; font-weight: 600; text-transform: uppercase; margin-bottom: 10px; line-height: 1.2; }
+    .details-price { font-size: 28px; font-weight: 300; color: #666; margin-bottom: 30px; }
+    .details-description { margin-bottom: 40px; color: #333; }
+
+    .desc-header { font-weight: 700; font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; margin: 0 0 5px 0; color: #000; }
+    .desc-text { font-weight: 400; font-size: 15px; line-height: 1.6; margin: 0; color: #444; }
+
+    .controls-wrapper { margin-bottom: 40px; display: flex; flex-direction: column; gap: 20px; }
+    .label-text { display: block; font-weight: 600; margin-bottom: 10px; font-size: 12px; letter-spacing: 1px; }
+
+    .variants-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+    .variant-btn { background: transparent; border: 1px solid #ccc; padding: 10px 20px; border-radius: 20px; font-family: 'Montserrat', sans-serif; cursor: pointer; transition: all 0.2s; text-transform: uppercase; font-size: 13px; min-width: 80px; }
+    .variant-btn.active { border-color: #000; background-color: #000; color: #fff; }
+
+    .quantity-section { margin-top: 10px; }
+    .quantity-selector { display: flex; align-items: center; border: 1px solid #ccc; border-radius: 25px; width: fit-content; padding: 5px; background-color: #fff; }
+    .qty-btn { width: 35px; height: 35px; border-radius: 50%; background: transparent; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: background 0.2s; cursor: pointer; }
+    .qty-btn:hover { background-color: #f0f0f0; }
+    .qty-value { width: 40px; text-align: center; font-weight: 600; font-size: 16px; }
+
+    .btn-add-to-cart-large { width: 100%; padding: 18px; background-color: #000; color: #fff; border: none; border-radius: 30px; font-family: 'Montserrat', sans-serif; font-size: 16px; font-weight: 600; text-transform: uppercase; cursor: pointer; transition: opacity 0.3s; letter-spacing: 1px; box-sizing: border-box; }
+    .btn-add-to-cart-large:hover { opacity: 0.8; }
+
+    .loading { padding: 100px; text-align: center; font-size: 20px; font-family: 'Montserrat', sans-serif; }
+</style>

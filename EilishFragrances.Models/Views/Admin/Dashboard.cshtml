@@ -1,0 +1,140 @@
+@model IEnumerable<EilishFragrances.Models.Order>
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = null;
+
+    string GetStatusClass(string status)
+    {
+        return status switch
+        {
+            "New" => "status-new",
+            "Processing" => "status-processing",
+            "Shipped" => "status-shipped",
+            "Completed" => "status-completed",
+            "Cancelled" => "status-cancelled",
+            _ => "status-default"
+        };
+    }
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Montserrat', sans-serif; margin: 0; background: #F8F8F8; }
+        .admin-header { background: #000; color: #fff; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .admin-content { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        
+        table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        th, td { padding: 15px 20px; text-align: left; border-bottom: 1px solid #eee; vertical-align: middle; }
+        th { background: #eee; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+        tr:hover { background: #fafafa; }
+        
+        .btn-details { padding: 6px 15px; background: #000; color: #fff; text-decoration: none; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; transition: opacity 0.2s; }
+        .btn-details:hover { opacity: 0.8; }
+        
+        .logout { color: #fff; text-decoration: none; font-size: 14px; opacity: 0.8; }
+        .logout:hover { opacity: 1; }
+
+        /* --- Стилі для статусів --- */
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-block;
+        }
+
+        .status-new { background-color: #e3f2fd; color: #1565c0; }       
+        .status-processing { background-color: #fff3e0; color: #ef6c00; } 
+        .status-shipped { background-color: #f3e5f5; color: #7b1fa2; }    
+        .status-completed { background-color: #e8f5e9; color: #2e7d32; }  
+        .status-cancelled { background-color: #ffebee; color: #c62828; }  
+        .status-default { background-color: #eee; color: #666; }
+
+        /* --- НОВІ СТИЛІ ДЛЯ КНОПКИ ВИДАЛЕННЯ --- */
+        .btn-delete {
+            background: transparent;
+            border: 1px solid #ffcccc;
+            color: #cc0000;
+            border-radius: 5px;
+            width: 25px; 
+            height: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .btn-delete:hover {
+            background: #cc0000;
+            color: #fff;
+            border-color: #cc0000;
+        }
+    </style>
+</head>
+<body>
+<div class="admin-header">
+    <img src="~/images/logo.png" alt="Eilish Admin" style="height: 35px; object-fit: contain;" />
+        
+    <div>
+        <a href="/" class="logout" style="margin-right:20px;">Go to Shop</a>
+        <a href="/Admin/Logout" class="logout">Logout</a>
+    </div>
+</div>
+
+<div class="admin-content">
+    <h1>ORDERS (@Model.Count())</h1>
+        
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Date</th>
+            <th>Customer</th>
+            <th>Status</th> 
+            <th>Total</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var order in Model)
+        {
+            <tr>
+                <td>#@order.Id</td>
+                <td>@order.OrderDate.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>
+                    <div style="font-weight: 600;">@order.CustomerName</div>
+                    <div style="font-size:12px; color:#888;">@order.CustomerEmail</div>
+                </td>
+                <td>
+                    <span class="status-badge @GetStatusClass(order.Status)">
+                        @order.Status
+                    </span>
+                </td>
+                <td style="font-weight: 600;">$@order.TotalAmount.ToString("0.00")</td>
+                        
+                <td>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <a href="/Admin/OrderDetails/@order.Id" class="btn-details">Details</a>
+                                
+                        <form asp-action="Delete" asp-route-id="@order.Id" method="post" 
+                              onsubmit="return confirm('Are you sure you want to delete this order?');">
+                            <button type="submit" class="btn-delete" title="Delete Order">×</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

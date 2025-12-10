@@ -1,0 +1,188 @@
+@model EilishFragrances.Models.Order
+
+@{
+    ViewData["Title"] = "Checkout";
+    var cartItems = ViewBag.CartItems as List<EilishFragrances.Models.CartItem>;
+    decimal total = ViewBag.CartTotal;
+}
+
+<div class="checkout-container">
+    <a href="/Cart" class="back-link">← BACK TO CART</a>
+    <h1 class="checkout-title">CHECKOUT</h1>
+
+    <div class="checkout-grid">
+        <div class="checkout-form-section">
+            <h2 class="section-title">SHIPPING DETAILS</h2>
+            
+            <form asp-action="Index" method="post" class="checkout-form">
+                <div class="form-group">
+                    <label>FULL NAME</label>
+                    <input asp-for="CustomerName" class="form-input" placeholder="Billie Eilish" />
+                    <span asp-validation-for="CustomerName" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>EMAIL</label>
+                    <input asp-for="CustomerEmail" class="form-input" placeholder="email@example.com" />
+                    <span asp-validation-for="CustomerEmail" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>PHONE</label>
+                    <input asp-for="CustomerPhone" class="form-input" placeholder="+1 234 567 890" />
+                    <span asp-validation-for="CustomerPhone" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>SHIPPING ADDRESS</label>
+                    <input asp-for="ShippingAddress" class="form-input" placeholder="123 Street, City, Country" />
+                    <span asp-validation-for="ShippingAddress" class="text-danger"></span>
+                </div>
+
+                <input type="hidden" asp-for="TotalAmount" value="@total" />
+
+                <button type="submit" class="btn-place-order">PLACE ORDER — $@total.ToString("0.00")</button>
+            </form>
+        </div>
+
+        <div class="checkout-summary-section">
+            <h2 class="section-title">YOUR ORDER</h2>
+            <div class="summary-box">
+                @if (cartItems != null)
+                {
+                    foreach (var item in cartItems)
+                    {
+                        <div class="summary-item">
+                            <div class="sum-img">
+                                <img src="@item.ImageUrl" alt="@item.ProductName" />
+                            </div>
+                            <div class="sum-info">
+                                <div class="sum-name">@item.ProductName</div>
+                                <div class="sum-meta">Size: @item.Size | Qty: @item.Quantity</div>
+                            </div>
+                            <div class="sum-price">$@item.Total.ToString("0.00")</div>
+                        </div>
+                    }
+                }
+                
+                <div class="summary-divider"></div>
+                
+                <div class="summary-total">
+                    <span>TOTAL</span>
+                    <span>$@total.ToString("0.00")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .checkout-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 60px 20px;
+        font-family: 'Montserrat', sans-serif;
+        min-height: 80vh;
+    }
+    .back-link {
+        display: inline-block;
+        margin-bottom: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #888;
+        text-decoration: none;
+        letter-spacing: 1px;
+    }
+    .checkout-title {
+        text-align: center;
+        font-size: 32px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        margin-bottom: 60px;
+    }
+    
+    .checkout-grid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 80px;
+    }
+    
+    .section-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 30px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* Styles for Form */
+    .form-group { margin-bottom: 25px; }
+    .form-group label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: #000;
+    }
+    .form-input {
+        width: 100%;
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 14px;
+        box-sizing: border-box; 
+    }
+    .text-danger {
+        color: #d9534f;
+        font-size: 12px;
+        margin-top: 5px;
+        display: block;
+    }
+    
+    .btn-place-order {
+        width: 100%;
+        padding: 18px;
+        background: #000;
+        color: #fff;
+        border: none;
+        border-radius: 30px;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        text-transform: uppercase;
+        cursor: pointer;
+        margin-top: 20px;
+        transition: opacity 0.3s;
+    }
+    .btn-place-order:hover { opacity: 0.9; }
+    
+    .summary-box {
+        background: #fff;
+        padding: 30px;
+        border-radius: 10px;
+        border: 1px solid #eee;
+    }
+    .summary-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        gap: 15px;
+    }
+    .sum-img img { width: 50px; border-radius: 5px; background: #f9f9f9; }
+    .sum-info { flex: 1; }
+    .sum-name { font-size: 13px; font-weight: 600; text-transform: uppercase; }
+    .sum-meta { font-size: 12px; color: #888; margin-top: 3px; }
+    .sum-price { font-size: 14px; font-weight: 600; }
+    
+    .summary-divider { height: 1px; background: #eee; margin: 20px 0; }
+    
+    .summary-total {
+        display: flex;
+        justify-content: space-between;
+        font-size: 18px;
+        font-weight: 700;
+    }
+</style>

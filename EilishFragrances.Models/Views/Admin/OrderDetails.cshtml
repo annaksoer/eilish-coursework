@@ -1,0 +1,101 @@
+@model EilishFragrances.Models.Order
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Order #@Model.Id</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Montserrat', sans-serif; margin: 0; background: #F8F8F8; padding-bottom: 50px; }
+        .container { max-width: 800px; margin: 50px auto; background: #fff; padding: 40px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .header { display: flex; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 30px; }
+        h1 { margin: 0; font-size: 24px; }
+        .meta { color: #666; font-size: 14px; margin-top: 5px; }
+        .section { margin-bottom: 30px; }
+        .section-title { font-weight: 700; text-transform: uppercase; font-size: 12px; color: #888; margin-bottom: 10px; letter-spacing: 1px; }
+        .info-row { font-size: 16px; margin-bottom: 5px; }
+        
+        .items-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .items-table th { text-align: left; border-bottom: 1px solid #ddd; padding: 10px; font-size: 12px; }
+        .items-table td { border-bottom: 1px solid #eee; padding: 15px 10px; }
+        
+        .total-row { display: flex; justify-content: flex-end; font-size: 20px; font-weight: 700; margin-top: 20px; }
+        .btn-back { display: inline-block; margin-bottom: 20px; color: #000; text-decoration: none; font-weight: 600; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div style="max-width:800px; margin: 20px auto;">
+        <a href="/Admin/Dashboard" class="btn-back">← BACK TO DASHBOARD</a>
+    </div>
+
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>Order #@Model.Id</h1>
+            <div class="meta">@Model.OrderDate.ToString("f")</div>
+        </div>
+            
+        <div style="text-align:right;">
+            <form asp-action="ChangeStatus" method="post" style="display:flex; align-items:center; gap:10px;">
+                <input type="hidden" name="orderId" value="@Model.Id" />
+                    
+                <span style="font-weight:600; font-size:12px; text-transform:uppercase;">Status:</span>
+                    
+                <select name="status" style="padding:5px; border-radius:5px; border:1px solid #ccc;">
+                    <option value="New" selected="@(Model.Status == "New")">New</option>
+                    <option value="Processing" selected="@(Model.Status == "Processing")">Processing</option>
+                    <option value="Shipped" selected="@(Model.Status == "Shipped")">Shipped</option>
+                    <option value="Completed" selected="@(Model.Status == "Completed")">Completed</option>
+                    <option value="Cancelled" selected="@(Model.Status == "Cancelled")">Cancelled</option>
+                </select>
+
+                <button type="submit" style="background:#000; color:#fff; border:none; padding:6px 15px; border-radius:5px; cursor:pointer; font-size:12px;">UPDATE</button>
+            </form>
+        </div>
+    </div>
+
+        <div class="section">
+            <div class="section-title">CUSTOMER DETAILS</div>
+            <div class="info-row"><b>Name:</b> @Model.CustomerName</div>
+            <div class="info-row"><b>Email:</b> @Model.CustomerEmail</div>
+            <div class="info-row"><b>Phone:</b> @Model.CustomerPhone</div>
+            <div class="info-row"><b>Address:</b> @Model.ShippingAddress</div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">ORDER ITEMS</div>
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th>PRODUCT</th>
+                        <th>VARIANT ID</th>
+                        <th>QTY</th>
+                        <th>PRICE</th>
+                        <th>TOTAL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.OrderItems)
+                    {
+                        <tr>
+                            <td>Product (Variant #@item.ProductVariantId)</td>
+                            <td>#@item.ProductVariantId</td>
+                            <td>@item.Quantity</td>
+                            <td>$@item.PriceAtPurchase.ToString("0.00")</td>
+                            <td>$@((item.PriceAtPurchase * item.Quantity).ToString("0.00"))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="total-row">
+            TOTAL: $@Model.TotalAmount.ToString("0.00")
+        </div>
+    </div>
+</body>
+</html>
